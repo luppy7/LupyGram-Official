@@ -48,6 +48,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.lupygram.LupyGhost;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
@@ -166,6 +167,16 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
     @Keep
     private int secretWebpageRow;
     private int secretDetailRow;
+    // LupyGram Ghost rows
+    private int lupyGhostSectionRow;
+    private int lupyHideOnlineRow;
+    private int lupyHideTypingRow;
+    private int lupyHideReadRow;
+    private int lupyHideStoryViewsRow;
+    private int lupyAntiDeleteRow;
+    private int lupyEditHistoryRow;
+    private int lupyHideSponsoredRow;
+    private int lupyGhostDetailRow;
     private int rowCount;
 
     private final ArrayList<BotBiometry.Bot> biometryBots = new ArrayList<>();
@@ -327,7 +338,21 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
             if (!view.isEnabled()) {
                 return;
             }
-            if (position == autoDeleteMesages) {
+            if (position == lupyHideOnlineRow) {
+                toggleLupyGhost(LupyGhost.KEY_HIDE_ONLINE, LupyGhost.hideOnline(), view);
+            } else if (position == lupyHideTypingRow) {
+                toggleLupyGhost(LupyGhost.KEY_HIDE_TYPING, LupyGhost.hideTyping(), view);
+            } else if (position == lupyHideReadRow) {
+                toggleLupyGhost(LupyGhost.KEY_HIDE_READ, LupyGhost.hideRead(), view);
+            } else if (position == lupyHideStoryViewsRow) {
+                toggleLupyGhost(LupyGhost.KEY_HIDE_STORY_VIEWS, LupyGhost.hideStoryViews(), view);
+            } else if (position == lupyAntiDeleteRow) {
+                toggleLupyGhost(LupyGhost.KEY_ANTI_DELETE, LupyGhost.antiDelete(), view);
+            } else if (position == lupyEditHistoryRow) {
+                toggleLupyGhost(LupyGhost.KEY_EDIT_HISTORY, LupyGhost.editHistory(), view);
+            } else if (position == lupyHideSponsoredRow) {
+                toggleLupyGhost(LupyGhost.KEY_HIDE_SPONSORED, LupyGhost.hideSponsored(), view);
+            } else if (position == autoDeleteMesages) {
                 if (getUserConfig().getGlobalTTl() >= 0) {
                     presentFragment(new AutoDeleteMessagesActivity());
                 }
@@ -717,6 +742,15 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         }
     }
 
+    // LupyGram Ghost: toggles live in global main settings, all default off
+    private void toggleLupyGhost(String key, boolean currentValue, View view) {
+        boolean newValue = !currentValue;
+        MessagesController.getGlobalMainSettings().edit().putBoolean(key, newValue).apply();
+        if (view instanceof TextCheckCell) {
+            ((TextCheckCell) view).setChecked(newValue);
+        }
+    }
+
     private void updateRows() {
         updateRows(true);
     }
@@ -724,6 +758,16 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
     public void updateRows(boolean notify) {
         passkeysRow = -1;
         rowCount = 0;
+
+        lupyGhostSectionRow = rowCount++;
+        lupyHideOnlineRow = rowCount++;
+        lupyHideTypingRow = rowCount++;
+        lupyHideReadRow = rowCount++;
+        lupyHideStoryViewsRow = rowCount++;
+        lupyAntiDeleteRow = rowCount++;
+        lupyEditHistoryRow = rowCount++;
+        lupyHideSponsoredRow = rowCount++;
+        lupyGhostDetailRow = rowCount++;
 
         securitySectionRow = rowCount++;
         passwordRow = rowCount++;
@@ -1036,7 +1080,8 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == passcodeRow || position == passwordRow || position == passkeysRow || position == blockedRow || position == sessionsRow || position == secretWebpageRow || position == webSessionsRow ||
+            return position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow ||
+                    position == passcodeRow || position == passwordRow || position == passkeysRow || position == blockedRow || position == sessionsRow || position == secretWebpageRow || position == webSessionsRow ||
                     position == groupsRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_INVITE) ||
                     position == lastSeenRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_LASTSEEN) ||
                     position == callsRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_CALLS) ||
@@ -1270,6 +1315,8 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         privacyCell.setText(getString("SuggestContactsInfo", R.string.SuggestContactsInfo));
                     } else if (position == newChatsSectionRow) {
                         privacyCell.setText(getString("ArchiveAndMuteInfo", R.string.ArchiveAndMuteInfo));
+                    } else if (position == lupyGhostDetailRow) {
+                        privacyCell.setText(getString(R.string.LupyGhostInfo));
                     }
                     break;
                 case 2:
@@ -1288,6 +1335,8 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         headerCell.setText(getString("Contacts", R.string.Contacts));
                     } else if (position == newChatsHeaderRow) {
                         headerCell.setText(getString("NewChatsFromNonContacts", R.string.NewChatsFromNonContacts));
+                    } else if (position == lupyGhostSectionRow) {
+                        headerCell.setText(getString(R.string.LupyGhostSection));
                     }
                     break;
                 case 3:
@@ -1300,6 +1349,20 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         textCheckCell.setTextAndCheck(getString("SuggestContacts", R.string.SuggestContacts), newSuggest, false);
                     } else if (position == newChatsRow) {
                         textCheckCell.setTextAndCheck(getString("ArchiveAndMute", R.string.ArchiveAndMute), archiveChats, false);
+                    } else if (position == lupyHideOnlineRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideOnline), LupyGhost.hideOnline(), true);
+                    } else if (position == lupyHideTypingRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideTyping), LupyGhost.hideTyping(), true);
+                    } else if (position == lupyHideReadRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideRead), LupyGhost.hideRead(), true);
+                    } else if (position == lupyHideStoryViewsRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideStoryViews), LupyGhost.hideStoryViews(), true);
+                    } else if (position == lupyAntiDeleteRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyAntiDelete), LupyGhost.antiDelete(), true);
+                    } else if (position == lupyEditHistoryRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyEditHistory), LupyGhost.editHistory(), true);
+                    } else if (position == lupyHideSponsoredRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideSponsored), LupyGhost.hideSponsored(), false);
                     }
                     break;
                 case 5:
@@ -1409,11 +1472,11 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     position == deleteAccountRow || position == webSessionsRow || position == groupsRow || position == paymentsClearRow ||
                     position == secretMapRow || position == contactsDeleteRow || position == botsBiometryRow) {
                 return 0;
-            } else if (position == privacyShadowRow || position == deleteAccountDetailRow || position == groupsDetailRow || position == sessionsDetailRow || position == secretDetailRow || position == botsDetailRow || position == contactsDetailRow || position == newChatsSectionRow) {
+            } else if (position == privacyShadowRow || position == deleteAccountDetailRow || position == groupsDetailRow || position == sessionsDetailRow || position == secretDetailRow || position == botsDetailRow || position == contactsDetailRow || position == newChatsSectionRow || position == lupyGhostDetailRow) {
                 return 1;
-            } else if (position == securitySectionRow || position == advancedSectionRow || position == privacySectionRow || position == secretSectionRow || position == botsSectionRow || position == contactsSectionRow || position == newChatsHeaderRow) {
+            } else if (position == securitySectionRow || position == advancedSectionRow || position == privacySectionRow || position == secretSectionRow || position == botsSectionRow || position == contactsSectionRow || position == newChatsHeaderRow || position == lupyGhostSectionRow) {
                 return 2;
-            } else if (position == secretWebpageRow || position == contactsSyncRow || position == contactsSuggestRow || position == newChatsRow) {
+            } else if (position == secretWebpageRow || position == contactsSyncRow || position == contactsSuggestRow || position == newChatsRow || position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow) {
                 return 3;
             } else if (position == botsAndWebsitesShadowRow) {
                 return 4;

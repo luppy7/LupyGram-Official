@@ -1,0 +1,124 @@
+package org.telegram.messenger.lupygram;
+
+import android.content.SharedPreferences;
+
+import org.telegram.messenger.MessagesController;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * LupyGram ghost mode + anti-delete preferences and local records.
+ * All toggles default off; nothing is sent to the server from here.
+ */
+public final class LupyGhost {
+
+    public static final String KEY_HIDE_ONLINE = "lupyHideOnline";
+    public static final String KEY_HIDE_TYPING = "lupyHideTyping";
+    public static final String KEY_HIDE_READ = "lupyHideRead";
+    public static final String KEY_HIDE_STORY_VIEWS = "lupyHideStoryViews";
+    public static final String KEY_ANTI_DELETE = "lupyAntiDelete";
+    public static final String KEY_EDIT_HISTORY = "lupyEditHistory";
+    public static final String KEY_HIDE_SPONSORED = "lupyHideSponsored";
+
+    private static final String KEY_DELETED_IDS = "lupyDeletedIds";
+    private static final String KEY_EDIT_LOG = "lupyEditLog";
+    private static final int MAX_EDIT_LOG_CHARS = 200_000;
+    private static final int MAX_DELETED_IDS = 5_000;
+
+    private LupyGhost() {
+    }
+
+    private static SharedPreferences prefs() {
+        return MessagesController.getGlobalMainSettings();
+    }
+
+    private static boolean get(String key) {
+        try {
+            return prefs().getBoolean(key, false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean hideOnline() {
+        return get(KEY_HIDE_ONLINE);
+    }
+
+    public static boolean hideTyping() {
+        return get(KEY_HIDE_TYPING);
+    }
+
+    public static boolean hideRead() {
+        return get(KEY_HIDE_READ);
+    }
+
+    public static boolean hideStoryViews() {
+        return get(KEY_HIDE_STORY_VIEWS);
+    }
+
+    public static boolean antiDelete() {
+        return get(KEY_ANTI_DELETE);
+    }
+
+    public static boolean editHistory() {
+        return get(KEY_EDIT_HISTORY);
+    }
+
+    public static boolean hideSponsored() {
+        return get(KEY_HIDE_SPONSORED);
+    }
+
+    /** Record message ids the server tried to delete so the UI can mark them later. */
+    public static void recordDeleted(long dialogId, List<Integer> messageIds) {
+        if (messageIds == null || messageIds.isEmpty()) {
+            return;
+        }
+        try {
+            SharedPreferences p = prefs();
+            Set<String> ids = new HashSet<>(p.getStringSet(KEY_DELETED_IDS, new HashSet<>()));
+            for (Integer id : messageIds) {
+                if (id != null) {
+                    ids.add(dialogId + ":" + id);
+                }
+            }
+            // Bound the record: an ever-growing StringSet bloats the prefs
+            // file that every toggle read touches. Oldest marks are dropped.
+            while (ids.size() > MAX_DELETED_IDS) {
+                java.util.Iterator<String> it = ids.iterator();
+                it.next();
+                it.remove();
+            }
+            p.edit().putStringSet(KEY_DELETED_IDS, ids).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static boolean wasDeleted(long dialogId, int messageId) {
+        try {
+            Set<String> ids = prefs().getStringSet(KEY_DELETED_IDS, null);
+            return ids != null && ids.contains(dialogId + ":" + messageId);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Keep the pre-edit text locally, newest first, capped in size. */
+    public static void recordEdit(long dialogId, int messageId, String oldText, String newText) {
+        if (oldText == null || oldText.isEmpty() || oldText.equals(newText)) {
+            return;
+        }
+        try {
+            SharedPreferences p = prefs();
+            String entry = System.currentTimeMillis() + "\t" + dialogId + "\t" + messageId + "\t"
+                    + oldText.replace("\n", " ") + "\n";
+            String log = entry + p.getString(KEY_EDIT_LOG, "");
+            if (log.length() > MAX_EDIT_LOG_CHARS) {
+                log = log.substring(0, MAX_EDIT_LOG_CHARS);
+            }
+            p.edit().putString(KEY_EDIT_LOG, log).apply();
+        } catch (Exception ignored) {
+        }
+    }
+}

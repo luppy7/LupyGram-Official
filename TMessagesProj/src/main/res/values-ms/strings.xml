@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="AppName">LupyGram</string>
+    <string name="AppNameBeta">LupyGram</string>
+    <!-- Tetapan LupyGram Ghost (Bahasa Melayu Malaysia) -->
+    <string name="LupyGhostSection">LupyGram Ghost</string>
+    <string name="LupyGhostInfo">Semua toggle LupyGram Ghost off secara lalai dan hanya beri kesan pada peranti ini.</string>
+    <string name="LupyHideOnline">Sembunyikan status online</string>
+    <string name="LupyHideOnlineInfo">Sentiasa nampak offline. Hantar mesej masih tunjuk aktiviti, dan last seen orang lain mungkin tersembunyi juga.</string>
+    <string name="LupyHideTyping">Sembunyikan menaip dan merakam</string>
+    <string name="LupyHideTypingInfo">Jangan hantar aksi menaip, merakam atau muat naik.</string>
+    <string name="LupyHideRead">Sembunyikan tanda baca</string>
+    <string name="LupyHideReadInfo">Jangan beritahu server mesej sudah dibaca. Badge belum baca mungkin tak sync dengan peranti lain.</string>
+    <string name="LupyHideStoryViews">Sembunyikan tontonan story</string>
+    <string name="LupyHideStoryViewsInfo">Tonton story tanpa hantar tanda tontonan atau baca.</string>
+    <string name="LupyAntiDelete">Anti-padam mesej</string>
+    <string name="LupyAntiDeleteInfo">Simpan mesej yang orang lain padam, dalam peranti ini sahaja. Media yang belum dimuat turun tak boleh dipulihkan.</string>
+    <string name="LupyEditHistory">Simpan sejarah edit</string>
+    <string name="LupyEditHistoryInfo">Simpan teks asal bila seseorang edit mesej, disimpan setempat dalam peranti ini.</string>
+    <string name="LupyHideSponsored">Sembunyikan mesej sponsored</string>
+    <string name="LupyHideSponsoredInfo">Jangan muat atau tunjuk mesej sponsored dalam channel dan bot.</string>
+</resources>

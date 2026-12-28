@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">LupyGram</string>
+    <string name="AppNameBeta">LupyGram</string>
+    <!-- LupyGram Ghost settings -->
+    <string name="LupyGhostSection">LupyGram Ghost</string>
+    <string name="LupyGhostInfo">All LupyGram Ghost toggles are off by default and only affect this device.</string>
+    <string name="LupyHideOnline">Hide online status</string>
+    <string name="LupyHideOnlineInfo">Always appear offline. Sending a message still shows activity, and other people\'s last seen may be hidden from you too.</string>
+    <string name="LupyHideTyping">Hide typing and recording</string>
+    <string name="LupyHideTypingInfo">Do not send typing, recording or upload actions.</string>
+    <string name="LupyHideRead">Hide read receipts</string>
+    <string name="LupyHideReadInfo">Do not tell the server you read messages. Unread badges may not sync with your other devices.</string>
+    <string name="LupyHideStoryViews">Hide story views</string>
+    <string name="LupyHideStoryViewsInfo">Watch stories without sending view or read receipts.</string>
+    <string name="LupyAntiDelete">Anti-delete messages</string>
+    <string name="LupyAntiDeleteInfo">Keep messages other people delete, on this device only. Media that was never downloaded cannot be recovered.</string>
+    <string name="LupyEditHistory">Save edit history</string>
+    <string name="LupyEditHistoryInfo">Keep the previous text when someone edits a message, stored locally on this device.</string>
+    <string name="LupyHideSponsored">Hide sponsored messages</string>
+    <string name="LupyHideSponsoredInfo">Do not load or show sponsored messages in channels and bots.</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>

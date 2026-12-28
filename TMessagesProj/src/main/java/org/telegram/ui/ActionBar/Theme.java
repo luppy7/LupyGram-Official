@@ -3811,6 +3811,17 @@ public class Theme {
         themes.add(themeInfo);
         themesDict.put("Night", themeInfo);
 
+        // LupyGram theme: neon pink on black, based on Night
+        themeInfo = new ThemeInfo();
+        themeInfo.name = "LupyGram";
+        themeInfo.assetName = "lupygram.attheme";
+        themeInfo.previewBackgroundColor = 0xff000000;
+        themeInfo.previewInColor = 0xff1a1a1a;
+        themeInfo.previewOutColor = 0xffff2e88;
+        themeInfo.sortIndex = 6;
+        themes.add(themeInfo);
+        themesDict.put("LupyGram", themeInfo);
+
         String themesString = themeConfig.getString("themes2", null);
 
         int remoteVersion = themeConfig.getInt("remote_version", 0);
