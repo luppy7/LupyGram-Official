@@ -392,7 +392,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 toggleLupyGhost(LupyGhost.KEY_SEND_WITHOUT_SOUND, LupyGhost.sendWithoutSound(), view);
             } else if (position == lupyTranslateButtonRow) {
                 toggleLupyGhost(LupyGhost.KEY_TRANSLATE_BUTTON, LupyGhost.translateButton(), view);
-            } else if (position == lupyVoiceToTextRow || position == lupyPeBoostsRow || position == lupyPeStickerEffectsRow || position == lupyPeStarReactionsRow || position == lupyPeVideoAvatarRow || position == lupyPeCustomWallpaperRow || position == lupyPeCustomColorRow || position == lupyPeEmojiRepliesRow || position == lupyPeEmojiStatusRow) {
+            } else if (position == lupyVoiceToTextRow) {
                 toggleLupyGhost(LupyGhost.KEY_VOICE_TO_TEXT, LupyGhost.voiceToText(), view);
             } else if (position == lupyPeEmojiStatusRow) {
                 toggleLupyGhost(LupyGhost.KEY_PE_EMOJI_STATUS, LupyGhost.peEmojiStatus(), view);
@@ -1478,7 +1478,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         textCheckCell.setTextAndCheck(getString(R.string.LupySendWithoutSound), LupyGhost.sendWithoutSound(), true);
                     } else if (position == lupyTranslateButtonRow) {
                         textCheckCell.setTextAndCheck(getString(R.string.LupyTranslateButton), LupyGhost.translateButton(), true);
-                    } else if (position == lupyVoiceToTextRow || position == lupyPeBoostsRow || position == lupyPeStickerEffectsRow || position == lupyPeStarReactionsRow || position == lupyPeVideoAvatarRow || position == lupyPeCustomWallpaperRow || position == lupyPeCustomColorRow || position == lupyPeEmojiRepliesRow || position == lupyPeEmojiStatusRow) {
+                    } else if (position == lupyVoiceToTextRow) {
                         textCheckCell.setTextAndCheck(getString(R.string.LupyVoiceToText), LupyGhost.voiceToText(), true);
                     } else if (position == lupyPeEmojiStatusRow) {
                         textCheckCell.setTextAndCheck(getString(R.string.LupyPeEmojiStatus), LupyGhost.peEmojiStatus(), true);
