@@ -121,28 +121,51 @@ jobs:
             cp TMessagesProj_App/google-services.json TMessagesProj/google-services.json
           fi
 
-      # Ephemeral test signing: a fresh keystore per run, never committed.
-      # The debug (and release) signing config points at
-      # TMessagesProj/config/release.keystore with passwords from
-      # gradle.properties, so overwrite both on the runner only.
-      - name: Generate ephemeral test keystore
+      # Fixed signing (so new builds install OVER the old one, data kept):
+      # set repository secrets KEYSTORE_BASE64 (base64 of the owner keystore),
+      # KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Without them the build
+      # falls back to an ephemeral keystore and cannot update other builds.
+      # The signing config points at TMessagesProj/config/release.keystore
+      # with passwords from gradle.properties, overwritten on the runner only.
+      - name: Set up signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           umask 077
-          store_pass=$(openssl rand -hex 24)
-          echo "::add-mask::$store_pass"
           mkdir -p TMessagesProj/config
           rm -f TMessagesProj/config/release.keystore
-          keytool -genkeypair -v \
-            -keystore TMessagesProj/config/release.keystore \
-            -storetype PKCS12 \
-            -alias lupygram-test \
-            -keyalg RSA -keysize 2048 -validity 365 \
-            -storepass "$store_pass" -keypass "$store_pass" \
-            -dname "CN=LupyGram Test, O=Naqibb, C=MY"
-          sed -i -E "s/^RELEASE_STORE_PASSWORD=.*/RELEASE_STORE_PASSWORD=${store_pass}/" gradle.properties
-          sed -i -E "s/^RELEASE_KEY_PASSWORD=.*/RELEASE_KEY_PASSWORD=${store_pass}/" gradle.properties
-          sed -i -E "s/^RELEASE_KEY_ALIAS=.*/RELEASE_KEY_ALIAS=lupygram-test/" gradle.properties
-          unset store_pass
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > TMessagesProj/config/release.keystore
+            keytool -list -keystore TMessagesProj/config/release.keystore \
+              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+            sed -i -E "s/^RELEASE_STORE_PASSWORD=.*/RELEASE_STORE_PASSWORD=${KEYSTORE_PASSWORD}/" gradle.properties
+            sed -i -E "s/^RELEASE_KEY_PASSWORD=.*/RELEASE_KEY_PASSWORD=${KEY_PASSWORD}/" gradle.properties
+            sed -i -E "s/^RELEASE_KEY_ALIAS=.*/RELEASE_KEY_ALIAS=${KEY_ALIAS}/" gradle.properties
+            echo "Fixed owner signing - this build can update previous fixed-signed builds"
+          else
+            echo "::warning::KEYSTORE_* secrets missing - ephemeral signing, this build cannot update others"
+            store_pass=$(openssl rand -hex 24)
+            echo "::add-mask::$store_pass"
+            keytool -genkeypair -v \
+              -keystore TMessagesProj/config/release.keystore \
+              -storetype PKCS12 \
+              -alias lupygram-test \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -storepass "$store_pass" -keypass "$store_pass" \
+              -dname "CN=LupyGram Test, O=Naqibb, C=MY"
+            sed -i -E "s/^RELEASE_STORE_PASSWORD=.*/RELEASE_STORE_PASSWORD=${store_pass}/" gradle.properties
+            sed -i -E "s/^RELEASE_KEY_PASSWORD=.*/RELEASE_KEY_PASSWORD=${store_pass}/" gradle.properties
+            sed -i -E "s/^RELEASE_KEY_ALIAS=.*/RELEASE_KEY_ALIAS=lupygram-test/" gradle.properties
+            unset store_pass
+          fi
+          unset KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          # Monotonic versionCode so Android accepts each build as an update.
+          base=$(sed -n -E 's/^APP_VERSION_CODE=([0-9]+).*/\1/p' gradle.properties)
+          sed -i -E "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=$((base * 100 + GITHUB_RUN_NUMBER))/" gradle.properties
+          grep '^APP_VERSION_CODE=' gradle.properties
 
       - name: Assemble arm64 debug APK
         run: |
