@@ -2,7 +2,7 @@ package org.telegram.messenger.lupygram;
 
 import android.content.SharedPreferences;
 
-import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.ApplicationLoader;
 
 import java.util.HashSet;
 import java.util.List;
@@ -57,13 +57,13 @@ public final class LupyGhost {
     }
 
     private static SharedPreferences prefs() {
-        return MessagesController.getGlobalMainSettings();
+        return ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", android.content.Context.MODE_PRIVATE);
     }
 
     private static boolean get(String key) {
         try {
             return prefs().getBoolean(key, false);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return false;
         }
     }
@@ -98,10 +98,10 @@ public final class LupyGhost {
 
     /** Category sub-toggles default on, but only act while master anti-delete is on. */
     public static boolean antiDeletePrivateGroup() {
-        try { return prefs().getBoolean(KEY_ANTI_DELETE_PRIVATE_GROUP, true); } catch (Exception e) { return true; }
+        try { return prefs().getBoolean(KEY_ANTI_DELETE_PRIVATE_GROUP, true); } catch (Throwable e) { return true; }
     }
     public static boolean antiDeleteChannel() {
-        try { return prefs().getBoolean(KEY_ANTI_DELETE_CHANNEL, true); } catch (Exception e) { return true; }
+        try { return prefs().getBoolean(KEY_ANTI_DELETE_CHANNEL, true); } catch (Throwable e) { return true; }
     }
     public static boolean downloadBoost() { return get(KEY_DOWNLOAD_BOOST); }
     public static boolean uploadBoost() { return get(KEY_UPLOAD_BOOST); }
@@ -127,14 +127,14 @@ public final class LupyGhost {
     }
 
     public static String editLog() {
-        try { return prefs().getString(KEY_EDIT_LOG, ""); } catch (Exception e) { return ""; }
+        try { return prefs().getString(KEY_EDIT_LOG, ""); } catch (Throwable e) { return ""; }
     }
 
     public static int deletedCount() {
         try {
             Set<String> ids = prefs().getStringSet(KEY_DELETED_IDS, null);
             return ids == null ? 0 : ids.size();
-        } catch (Exception e) { return 0; }
+        } catch (Throwable e) { return 0; }
     }
 
     /** Record message ids the server tried to delete so the UI can mark them later. */
@@ -166,7 +166,7 @@ public final class LupyGhost {
         try {
             Set<String> ids = prefs().getStringSet(KEY_DELETED_IDS, null);
             return ids != null && ids.contains(dialogId + ":" + messageId);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return false;
         }
     }

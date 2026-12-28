@@ -1367,14 +1367,14 @@ public class Theme {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || "LupyGram".equals(name)) {
                 isDark = DARK;
             } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name)) {
                 isDark = LIGHT;
             }
             if (isDark == UNKNOWN) {
                 String[] wallpaperLink = new String[1];
-                SparseIntArray colors = getThemeFileValues(new File(pathToFile), null, wallpaperLink);
+                SparseIntArray colors = getThemeFileValues(pathToFile == null ? null : new File(pathToFile), assetName, wallpaperLink);
                 checkIsDark(colors, this);
             }
             return isDark == DARK;
@@ -7047,7 +7047,7 @@ public class Theme {
     public static String createThemePreviewImage(String pathToFile, Theme.ThemeAccent accent) {
         try {
             String[] wallpaperLink = new String[1];
-            SparseIntArray colors = getThemeFileValues(new File(pathToFile), null, wallpaperLink);
+            SparseIntArray colors = getThemeFileValues(pathToFile == null ? null : new File(pathToFile), assetName, wallpaperLink);
             if (accent != null) {
                 checkIsDark(colors, accent.parentTheme);
             }
