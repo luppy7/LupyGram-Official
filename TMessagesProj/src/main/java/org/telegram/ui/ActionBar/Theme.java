@@ -7047,7 +7047,7 @@ public class Theme {
     public static String createThemePreviewImage(String pathToFile, Theme.ThemeAccent accent) {
         try {
             String[] wallpaperLink = new String[1];
-            SparseIntArray colors = getThemeFileValues(pathToFile == null ? null : new File(pathToFile), assetName, wallpaperLink);
+            SparseIntArray colors = getThemeFileValues(pathToFile == null ? null : new File(pathToFile), null, wallpaperLink);
             if (accent != null) {
                 checkIsDark(colors, accent.parentTheme);
             }
