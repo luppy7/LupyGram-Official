@@ -1,0 +1,76 @@
+name: Upstream sync
+
+# Weekly check against official Telegram-Android (master).
+# Opens a review PR only - never auto-merges, never auto-releases.
+# 01:00 UTC Monday = 09:00 Asia/Kuala_Lumpur (UTC+8, no DST).
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sync:
+    name: Open upstream sync PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream master into a sync branch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/TelegramMessenger/Telegram-Android.git
+          git fetch --no-tags upstream master
+          if git merge-base --is-ancestor upstream/master HEAD; then
+            echo "Already up to date with upstream master, nothing to do."
+            exit 0
+          fi
+          branch="upstream-sync-$(date -u +%Y%m%d)"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null 2>&1; then
+            echo "Branch $branch already exists, skipping (review the open PR)."
+            exit 0
+          fi
+          git checkout -b "$branch"
+          if ! git merge --no-edit upstream/master; then
+            {
+              echo "## Upstream sync conflict"
+              echo
+              echo "Merging upstream \`master\` into \`$BASE_BRANCH\` conflicted in:"
+              echo
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+              echo
+              echo "Resolve manually: merge upstream master locally, fix the"
+              echo "LupyGram rebrand/Ghost conflicts, push, then open the PR."
+              echo "Nothing was pushed and nothing was auto-merged."
+            } >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+            exit 1
+          fi
+          git push origin "$branch"
+          upstream_head=$(git rev-parse --short upstream/master)
+          gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "$branch" \
+            --title "Upstream sync: Telegram-Android master ($upstream_head)" \
+            --body "Weekly upstream sync from TelegramMessenger/Telegram-Android \`master\` ($upstream_head) into \`$BASE_BRANCH\`.
+
+          Review checklist before merging (manual merge only, no auto-merge):
+          - [ ] LupyGram rebrand intact: APP_PACKAGE com.naqibb.lupygram, AppName LupyGram, no .beta suffix
+          - [ ] BuildVars: CHECK_UPDATES / SUPPORTS_PASSKEYS / SUPPORTS_FPNV false, SAFETYNET_KEY / GOOGLE_AUTH_CLIENT_ID empty, APP_ID 0 placeholder
+          - [ ] LupyGram Ghost settings + hooks still compile against new upstream code
+          - [ ] LupyGram theme still registered in Theme.java
+          - [ ] Run the LupyGram workflow (assembleAfatDebug) and test on a second account first"

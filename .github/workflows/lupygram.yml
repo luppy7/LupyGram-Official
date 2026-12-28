@@ -1,0 +1,173 @@
+name: LupyGram
+
+# Manual only: a full Telegram build is heavy, never run it on every push.
+# Builds a test APK (assembleAfatDebug, arm64-v8a only) signed with an
+# ephemeral keystore generated on the runner. Test builds cannot update
+# each other or a future release build - uninstall before switching.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build arm64 test APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install NDK and native build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018' 'cmake;3.22.1'
+          sudo apt update
+          sudo apt -y install ninja-build meson nasm gperf pkg-config unzip
+          for crate in TMessagesProj/jni/{rust-bundle,wallet-engine,twidget/rust,twidget/client}; do
+            if [ -d "$crate" ]; then
+              (cd "$crate" && rustup show active-toolchain && rustup target add aarch64-linux-android)
+            fi
+          done
+
+      # Required repository secrets (Settings > Secrets and variables > Actions):
+      #   APP_ID, APP_HASH            - own api_id/api_hash from my.telegram.org
+      # Optional:
+      #   GOOGLE_SERVICES_JSON_BASE64 - Firebase config for push notifications
+      #                                 (package com.naqibb.lupygram). Without it a
+      #                                 dummy config is generated and push will
+      #                                 not work in the test build.
+      - name: Inject APP_ID / APP_HASH and Firebase config
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          : "${APP_ID:?Missing APP_ID secret - create your own at my.telegram.org}"
+          : "${APP_HASH:?Missing APP_HASH secret - create your own at my.telegram.org}"
+          case "$APP_ID" in
+            ''|*[!0-9]*)
+              echo "::error::APP_ID secret is not a number"
+              exit 1
+              ;;
+            4|6)
+              echo "::error::APP_ID $APP_ID is Telegram's official api_id - use your own from my.telegram.org"
+              exit 1
+              ;;
+          esac
+          if [ "${#APP_HASH}" -lt 16 ]; then
+            echo "::error::APP_HASH secret looks too short - use your own from my.telegram.org"
+            exit 1
+          fi
+          build_vars=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i -E "s/public static int APP_ID = [0-9]+;/public static int APP_ID = ${APP_ID};/" "$build_vars"
+          sed -i -E "s/public static String APP_HASH = \"[^\"]*\";/public static String APP_HASH = \"${APP_HASH}\";/" "$build_vars"
+          grep -q "public static int APP_ID = ${APP_ID};" "$build_vars"
+          grep -q 'public static String APP_HASH = ".\{16,\}";' "$build_vars"
+          unset APP_ID APP_HASH
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > TMessagesProj_App/google-services.json
+            cp TMessagesProj_App/google-services.json TMessagesProj/google-services.json
+          else
+            echo "No GOOGLE_SERVICES_JSON_BASE64 secret - using dummy Firebase config, push will not work"
+            cat > TMessagesProj_App/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "lupygram-dummy",
+              "storage_bucket": "lupygram-dummy.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.naqibb.lupygram"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "dummy"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+            cp TMessagesProj_App/google-services.json TMessagesProj/google-services.json
+          fi
+
+      # Ephemeral test signing: a fresh keystore per run, never committed.
+      # The debug (and release) signing config points at
+      # TMessagesProj/config/release.keystore with passwords from
+      # gradle.properties, so overwrite both on the runner only.
+      - name: Generate ephemeral test keystore
+        run: |
+          umask 077
+          store_pass=$(openssl rand -hex 24)
+          echo "::add-mask::$store_pass"
+          mkdir -p TMessagesProj/config
+          rm -f TMessagesProj/config/release.keystore
+          keytool -genkeypair -v \
+            -keystore TMessagesProj/config/release.keystore \
+            -storetype PKCS12 \
+            -alias lupygram-test \
+            -keyalg RSA -keysize 2048 -validity 365 \
+            -storepass "$store_pass" -keypass "$store_pass" \
+            -dname "CN=LupyGram Test, O=Naqibb, C=MY"
+          sed -i -E "s/^RELEASE_STORE_PASSWORD=.*/RELEASE_STORE_PASSWORD=${store_pass}/" gradle.properties
+          sed -i -E "s/^RELEASE_KEY_PASSWORD=.*/RELEASE_KEY_PASSWORD=${store_pass}/" gradle.properties
+          sed -i -E "s/^RELEASE_KEY_ALIAS=.*/RELEASE_KEY_ALIAS=lupygram-test/" gradle.properties
+          unset store_pass
+
+      - name: Assemble arm64 debug APK
+        run: |
+          {
+            printf 'org.gradle.workers.max=2\n'
+            printf 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n'
+          } >> gradle.properties
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
+
+      - name: Verify and stage APK
+        run: |
+          mkdir -p out
+          apk=$(find TMessagesProj_App/build/outputs/apk -name '*.apk' | head -n 1)
+          : "${apk:?No APK produced}"
+          echo "Built: $apk"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" | head -n 5
+          "$tools/aapt" dump badging "$apk" | grep -q "package: name='com.naqibb.lupygram'"
+          cp "$apk" out/LupyGram-test-arm64.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lupygram-test-arm64-apk
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
