@@ -33,6 +33,15 @@ public final class LupyGhost {
     public static final String KEY_SEND_WITHOUT_SOUND = "lupySendWithoutSound";
     public static final String KEY_TRANSLATE_BUTTON = "lupyTranslateButton";
     public static final String KEY_VOICE_TO_TEXT = "lupyVoiceToText";
+    // Premium Elements (Turbo parity): show/hide premium UI, default ON like Turbo
+    public static final String KEY_PE_EMOJI_STATUS = "lupyPeEmojiStatus";
+    public static final String KEY_PE_EMOJI_REPLIES = "lupyPeEmojiReplies";
+    public static final String KEY_PE_CUSTOM_COLOR = "lupyPeCustomColor";
+    public static final String KEY_PE_CUSTOM_WALLPAPER = "lupyPeCustomWallpaper";
+    public static final String KEY_PE_VIDEO_AVATAR = "lupyPeVideoAvatar";
+    public static final String KEY_PE_STAR_REACTIONS = "lupyPeStarReactions";
+    public static final String KEY_PE_STICKER_EFFECTS = "lupyPeStickerEffects";
+    public static final String KEY_PE_BOOSTS = "lupyPeBoosts";
 
     private static final String KEY_DELETED_IDS = "lupyDeletedIds";
     private static final String KEY_EDIT_LOG = "lupyEditLog";
@@ -113,6 +122,17 @@ public final class LupyGhost {
     public static boolean sendWithoutSound() { return get(KEY_SEND_WITHOUT_SOUND); }
     public static boolean translateButton() { return get(KEY_TRANSLATE_BUTTON); }
     public static boolean voiceToText() { return get(KEY_VOICE_TO_TEXT); }
+    private static boolean getDefaultTrue(String key) {
+        try { return prefs().getBoolean(key, true); } catch (Throwable e) { return true; }
+    }
+    public static boolean peEmojiStatus() { return getDefaultTrue(KEY_PE_EMOJI_STATUS); }
+    public static boolean peEmojiReplies() { return getDefaultTrue(KEY_PE_EMOJI_REPLIES); }
+    public static boolean peCustomColor() { return getDefaultTrue(KEY_PE_CUSTOM_COLOR); }
+    public static boolean peCustomWallpaper() { return getDefaultTrue(KEY_PE_CUSTOM_WALLPAPER); }
+    public static boolean peVideoAvatar() { return getDefaultTrue(KEY_PE_VIDEO_AVATAR); }
+    public static boolean peStarReactions() { return getDefaultTrue(KEY_PE_STAR_REACTIONS); }
+    public static boolean peStickerEffects() { return getDefaultTrue(KEY_PE_STICKER_EFFECTS); }
+    public static boolean peBoosts() { return getDefaultTrue(KEY_PE_BOOSTS); }
 
     public static int ghostActiveCount() {
         int n = 0;

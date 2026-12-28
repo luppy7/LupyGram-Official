@@ -30,6 +30,14 @@
     <string name="LupySendWithoutSound">Send without sound</string>
     <string name="LupyTranslateButton">Translate button (Premium UI)</string>
     <string name="LupyVoiceToText">Voice-to-text (Premium UI)</string>
+    <string name="LupyPeEmojiStatus">Premium Elements: emoji status</string>
+    <string name="LupyPeEmojiReplies">Premium Elements: emoji in replies</string>
+    <string name="LupyPeCustomColor">Premium Elements: custom color in replies</string>
+    <string name="LupyPeCustomWallpaper">Premium Elements: custom wallpaper</string>
+    <string name="LupyPeVideoAvatar">Premium Elements: video avatar</string>
+    <string name="LupyPeStarReactions">Premium Elements: star in reactions</string>
+    <string name="LupyPeStickerEffects">Premium Elements: sticker effects</string>
+    <string name="LupyPeBoosts">Premium Elements: boosts</string>
     <string name="LupyEditHistoryView">View edit history / deleted count</string>
     <string name="LupyEditHistoryEmpty">No saved edits yet. Turn on Save edit history first.</string>
     <string name="LanguageName">English</string>

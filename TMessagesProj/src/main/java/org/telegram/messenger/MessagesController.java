@@ -762,7 +762,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isPremiumUser(TLRPC.User currentUser) {
-        return currentUser != null && currentUser.premium && !isSupportUser(currentUser);
+        return currentUser != null && (currentUser.premium || currentUser.id == getUserConfig().getClientUserId() && org.telegram.messenger.lupygram.LupyGhost.localPremium()) && !isSupportUser(currentUser);
     }
 
     public boolean didPressTranscribeButtonEnough() {
