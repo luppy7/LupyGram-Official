@@ -19,4 +19,17 @@
     <string name="LupyEditHistoryInfo">Simpan teks asal bila seseorang edit mesej, disimpan setempat dalam peranti ini.</string>
     <string name="LupyHideSponsored">Sembunyikan mesej sponsored</string>
     <string name="LupyHideSponsoredInfo">Jangan muat atau tunjuk mesej sponsored dalam channel dan bot.</string>
+    <string name="LupyAntiDeletePrivateGroup">Anti-padam: private &amp; group</string>
+    <string name="LupyAntiDeleteChannel">Anti-padam: channel</string>
+    <string name="LupyDownloadBoost">Boost kelajuan muat turun</string>
+    <string name="LupyUploadBoost">Boost kelajuan muat naik</string>
+    <string name="LupyLocalPremium">Rupa Premium setempat</string>
+    <string name="LupyUnlimitedPinned">Pin chat tanpa had (setempat)</string>
+    <string name="LupyGhostIndicator">Penunjuk mod Ghost</string>
+    <string name="LupyReadOnInteract">Baca bila berinteraksi</string>
+    <string name="LupySendWithoutSound">Hantar tanpa bunyi</string>
+    <string name="LupyTranslateButton">Butang terjemah (UI Premium)</string>
+    <string name="LupyVoiceToText">Suara ke teks (UI Premium)</string>
+    <string name="LupyEditHistoryView">Lihat sejarah edit / kiraan dipadam</string>
+    <string name="LupyEditHistoryEmpty">Belum ada edit disimpan. Hidupkan Simpan sejarah edit dulu.</string>
 </resources>

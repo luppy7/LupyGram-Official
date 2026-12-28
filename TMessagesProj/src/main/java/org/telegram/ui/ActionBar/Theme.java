@@ -3902,6 +3902,15 @@ public class Theme {
                 }
             }
 
+            // LupyGram: neon pink theme is the fresh-install default.
+            if (preferences.getString("theme", null) == null && preferences.getString("nighttheme", null) == null) {
+                ThemeInfo lupyTheme = themesDict.get("LupyGram");
+                if (lupyTheme != null) {
+                    applyingTheme = lupyTheme;
+                    currentNightTheme = lupyTheme;
+                }
+            }
+
             if (currentNightTheme != null && !themeConfig.contains("lastDarkTheme")) {
                 SharedPreferences.Editor editor = themeConfig.edit();
                 editor.putString("lastDarkTheme", currentNightTheme.getKey());

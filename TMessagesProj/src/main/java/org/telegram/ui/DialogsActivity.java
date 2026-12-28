@@ -8721,6 +8721,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     maxPinnedCount = getMessagesController().config.maxPinnedDialogsCountDefault.get();
                 }
             }
+            if (org.telegram.messenger.lupygram.LupyGhost.unlimitedPinned()) {
+                maxPinnedCount = 100;
+            }
             hasPinAction[0] = !(newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount);
         }
 
@@ -9397,6 +9400,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             } else {
                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersPinnedLimitPremium.get() : getMessagesController().config.dialogFiltersPinnedLimitDefault.get();
+            }
+            if (org.telegram.messenger.lupygram.LupyGhost.unlimitedPinned()) {
+                maxPinnedCount = 100;
             }
             if (newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount) {
                 if (folderId != 0 || filter != null) {

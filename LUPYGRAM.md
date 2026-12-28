@@ -60,13 +60,15 @@ Optional:
   (package `com.naqibb.lupygram`). Without it a dummy config is generated
   so the build passes, and push notifications will not work.
 
-Signing is an **ephemeral test keystore** generated on the runner per
-run (alias `lupygram-test`), overwriting the dummy
-`TMessagesProj/config/release.keystore` and the `RELEASE_*` values in
-`gradle.properties` on the runner only. Test builds therefore cannot
-update each other or a future release build: uninstall the old test
-build before installing a new one. A proper release keystore must be
-set up before main-account use.
+Signing is **fixed** when the repository secrets `KEYSTORE_BASE64`
+(base64 of the owner keystore), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+`KEY_PASSWORD` are set: every build then installs over the previous
+one as an update, keeping app data, and `versionCode` increases with
+each run number. Without those secrets the workflow falls back to an
+ephemeral per-run keystore (alias `lupygram-test`) with a warning, and
+that build cannot update others. The keystore and passwords are only
+written on the runner, never committed. Keep an offline backup of the
+keystore: losing it means future builds can no longer update installs.
 
 ## Upstream sync
 

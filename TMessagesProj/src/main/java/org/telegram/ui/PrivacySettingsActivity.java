@@ -176,6 +176,18 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
     private int lupyAntiDeleteRow;
     private int lupyEditHistoryRow;
     private int lupyHideSponsoredRow;
+    private int lupyAntiDeletePrivateGroupRow;
+    private int lupyAntiDeleteChannelRow;
+    private int lupyDownloadBoostRow;
+    private int lupyUploadBoostRow;
+    private int lupyLocalPremiumRow;
+    private int lupyUnlimitedPinnedRow;
+    private int lupyGhostIndicatorRow;
+    private int lupyReadOnInteractRow;
+    private int lupySendWithoutSoundRow;
+    private int lupyTranslateButtonRow;
+    private int lupyVoiceToTextRow;
+    private int lupyEditHistoryViewRow;
     private int lupyGhostDetailRow;
     private int rowCount;
 
@@ -352,6 +364,35 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 toggleLupyGhost(LupyGhost.KEY_EDIT_HISTORY, LupyGhost.editHistory(), view);
             } else if (position == lupyHideSponsoredRow) {
                 toggleLupyGhost(LupyGhost.KEY_HIDE_SPONSORED, LupyGhost.hideSponsored(), view);
+            } else if (position == lupyAntiDeletePrivateGroupRow) {
+                toggleLupyGhost(LupyGhost.KEY_ANTI_DELETE_PRIVATE_GROUP, LupyGhost.antiDeletePrivateGroup(), view);
+            } else if (position == lupyAntiDeleteChannelRow) {
+                toggleLupyGhost(LupyGhost.KEY_ANTI_DELETE_CHANNEL, LupyGhost.antiDeleteChannel(), view);
+            } else if (position == lupyDownloadBoostRow) {
+                toggleLupyGhost(LupyGhost.KEY_DOWNLOAD_BOOST, LupyGhost.downloadBoost(), view);
+            } else if (position == lupyUploadBoostRow) {
+                toggleLupyGhost(LupyGhost.KEY_UPLOAD_BOOST, LupyGhost.uploadBoost(), view);
+            } else if (position == lupyLocalPremiumRow) {
+                toggleLupyGhost(LupyGhost.KEY_LOCAL_PREMIUM, LupyGhost.localPremium(), view);
+            } else if (position == lupyUnlimitedPinnedRow) {
+                toggleLupyGhost(LupyGhost.KEY_UNLIMITED_PINNED, LupyGhost.unlimitedPinned(), view);
+            } else if (position == lupyGhostIndicatorRow) {
+                toggleLupyGhost(LupyGhost.KEY_GHOST_INDICATOR, LupyGhost.ghostIndicator(), view);
+            } else if (position == lupyReadOnInteractRow) {
+                toggleLupyGhost(LupyGhost.KEY_READ_ON_INTERACT, LupyGhost.readOnInteract(), view);
+            } else if (position == lupySendWithoutSoundRow) {
+                toggleLupyGhost(LupyGhost.KEY_SEND_WITHOUT_SOUND, LupyGhost.sendWithoutSound(), view);
+            } else if (position == lupyTranslateButtonRow) {
+                toggleLupyGhost(LupyGhost.KEY_TRANSLATE_BUTTON, LupyGhost.translateButton(), view);
+            } else if (position == lupyVoiceToTextRow) {
+                toggleLupyGhost(LupyGhost.KEY_VOICE_TO_TEXT, LupyGhost.voiceToText(), view);
+            } else if (position == lupyEditHistoryViewRow) {
+                String log = LupyGhost.editLog();
+                new AlertDialog.Builder(getParentActivity())
+                        .setTitle(getString(R.string.LupyEditHistoryView))
+                        .setMessage(log.isEmpty() ? getString(R.string.LupyEditHistoryEmpty) : log)
+                        .setPositiveButton(getString(R.string.OK), null)
+                        .show();
             } else if (position == autoDeleteMesages) {
                 if (getUserConfig().getGlobalTTl() >= 0) {
                     presentFragment(new AutoDeleteMessagesActivity());
@@ -749,6 +790,12 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         if (view instanceof TextCheckCell) {
             ((TextCheckCell) view).setChecked(newValue);
         }
+        if (LupyGhost.ghostIndicator() && getParentActivity() != null) {
+            Toast.makeText(getParentActivity(), "LupyGram Ghost: " + LupyGhost.ghostActiveCount() + "/7", Toast.LENGTH_SHORT).show();
+        }
+        if (listAdapter != null) {
+            listAdapter.notifyItemChanged(lupyGhostDetailRow);
+        }
     }
 
     private void updateRows() {
@@ -767,6 +814,18 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         lupyAntiDeleteRow = rowCount++;
         lupyEditHistoryRow = rowCount++;
         lupyHideSponsoredRow = rowCount++;
+        lupyAntiDeletePrivateGroupRow = rowCount++;
+        lupyAntiDeleteChannelRow = rowCount++;
+        lupyDownloadBoostRow = rowCount++;
+        lupyUploadBoostRow = rowCount++;
+        lupyLocalPremiumRow = rowCount++;
+        lupyUnlimitedPinnedRow = rowCount++;
+        lupyGhostIndicatorRow = rowCount++;
+        lupyReadOnInteractRow = rowCount++;
+        lupySendWithoutSoundRow = rowCount++;
+        lupyTranslateButtonRow = rowCount++;
+        lupyVoiceToTextRow = rowCount++;
+        lupyEditHistoryViewRow = rowCount++;
         lupyGhostDetailRow = rowCount++;
 
         securitySectionRow = rowCount++;
@@ -1080,7 +1139,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow ||
+            return position == lupyAntiDeletePrivateGroupRow || position == lupyAntiDeleteChannelRow || position == lupyDownloadBoostRow || position == lupyUploadBoostRow || position == lupyLocalPremiumRow || position == lupyUnlimitedPinnedRow || position == lupyGhostIndicatorRow || position == lupyReadOnInteractRow || position == lupySendWithoutSoundRow || position == lupyTranslateButtonRow || position == lupyVoiceToTextRow || position == lupyEditHistoryViewRow || position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow ||
                     position == passcodeRow || position == passwordRow || position == passkeysRow || position == blockedRow || position == sessionsRow || position == secretWebpageRow || position == webSessionsRow ||
                     position == groupsRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_INVITE) ||
                     position == lastSeenRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_LASTSEEN) ||
@@ -1316,7 +1375,11 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     } else if (position == newChatsSectionRow) {
                         privacyCell.setText(getString("ArchiveAndMuteInfo", R.string.ArchiveAndMuteInfo));
                     } else if (position == lupyGhostDetailRow) {
-                        privacyCell.setText(getString(R.string.LupyGhostInfo));
+                        if (LupyGhost.ghostIndicator()) {
+                            privacyCell.setText("LupyGram Ghost: " + LupyGhost.ghostActiveCount() + "/7 • " + getString(R.string.LupyGhostInfo));
+                        } else {
+                            privacyCell.setText(getString(R.string.LupyGhostInfo));
+                        }
                     }
                     break;
                 case 2:
@@ -1362,7 +1425,29 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     } else if (position == lupyEditHistoryRow) {
                         textCheckCell.setTextAndCheck(getString(R.string.LupyEditHistory), LupyGhost.editHistory(), true);
                     } else if (position == lupyHideSponsoredRow) {
-                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideSponsored), LupyGhost.hideSponsored(), false);
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyHideSponsored), LupyGhost.hideSponsored(), true);
+                    } else if (position == lupyAntiDeletePrivateGroupRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyAntiDeletePrivateGroup), LupyGhost.antiDeletePrivateGroup(), true);
+                    } else if (position == lupyAntiDeleteChannelRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyAntiDeleteChannel), LupyGhost.antiDeleteChannel(), true);
+                    } else if (position == lupyDownloadBoostRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyDownloadBoost), LupyGhost.downloadBoost(), true);
+                    } else if (position == lupyUploadBoostRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyUploadBoost), LupyGhost.uploadBoost(), true);
+                    } else if (position == lupyLocalPremiumRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyLocalPremium), LupyGhost.localPremium(), true);
+                    } else if (position == lupyUnlimitedPinnedRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyUnlimitedPinned), LupyGhost.unlimitedPinned(), true);
+                    } else if (position == lupyGhostIndicatorRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyGhostIndicator), LupyGhost.ghostIndicator(), true);
+                    } else if (position == lupyReadOnInteractRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyReadOnInteract), LupyGhost.readOnInteract(), true);
+                    } else if (position == lupySendWithoutSoundRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupySendWithoutSound), LupyGhost.sendWithoutSound(), true);
+                    } else if (position == lupyTranslateButtonRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyTranslateButton), LupyGhost.translateButton(), true);
+                    } else if (position == lupyVoiceToTextRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.LupyVoiceToText), LupyGhost.voiceToText(), true);
                     }
                     break;
                 case 5:
@@ -1373,7 +1458,9 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     loadingLen = 16;
                     value = null;
                     textCell2.setPrioritizeTitleOverValue(false);
-                    if (position == autoDeleteMesages) {
+                    if (position == lupyEditHistoryViewRow) {
+                        textCell2.setTextAndValue(getString(R.string.LupyEditHistoryView), String.valueOf(LupyGhost.deletedCount()), true);
+                    } else if (position == autoDeleteMesages) {
                         int ttl = getUserConfig().getGlobalTTl();
                         if (ttl == -1) {
                             showLoading = true;
@@ -1476,11 +1563,11 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 return 1;
             } else if (position == securitySectionRow || position == advancedSectionRow || position == privacySectionRow || position == secretSectionRow || position == botsSectionRow || position == contactsSectionRow || position == newChatsHeaderRow || position == lupyGhostSectionRow) {
                 return 2;
-            } else if (position == secretWebpageRow || position == contactsSyncRow || position == contactsSuggestRow || position == newChatsRow || position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow) {
+            } else if (position == secretWebpageRow || position == contactsSyncRow || position == contactsSuggestRow || position == newChatsRow || position == lupyHideOnlineRow || position == lupyHideTypingRow || position == lupyHideReadRow || position == lupyHideStoryViewsRow || position == lupyAntiDeleteRow || position == lupyEditHistoryRow || position == lupyHideSponsoredRow || position == lupyAntiDeletePrivateGroupRow || position == lupyAntiDeleteChannelRow || position == lupyDownloadBoostRow || position == lupyUploadBoostRow || position == lupyLocalPremiumRow || position == lupyUnlimitedPinnedRow || position == lupyGhostIndicatorRow || position == lupyReadOnInteractRow || position == lupySendWithoutSoundRow || position == lupyTranslateButtonRow || position == lupyVoiceToTextRow) {
                 return 3;
             } else if (position == botsAndWebsitesShadowRow) {
                 return 4;
-            } else if (position == autoDeleteMesages || position == sessionsRow || position == emailLoginRow || position == passwordRow || position == passkeysRow || position == passcodeRow || position == blockedRow) {
+            } else if (position == lupyEditHistoryViewRow || position == autoDeleteMesages || position == sessionsRow || position == emailLoginRow || position == passwordRow || position == passkeysRow || position == passcodeRow || position == blockedRow) {
                 return 5;
             }
             return 0;

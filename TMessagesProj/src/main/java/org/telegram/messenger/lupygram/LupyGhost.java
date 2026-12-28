@@ -21,13 +21,39 @@ public final class LupyGhost {
     public static final String KEY_ANTI_DELETE = "lupyAntiDelete";
     public static final String KEY_EDIT_HISTORY = "lupyEditHistory";
     public static final String KEY_HIDE_SPONSORED = "lupyHideSponsored";
+    // Turbo-style extras, all default off
+    public static final String KEY_ANTI_DELETE_PRIVATE_GROUP = "lupyAntiDeletePrivateGroup";
+    public static final String KEY_ANTI_DELETE_CHANNEL = "lupyAntiDeleteChannel";
+    public static final String KEY_DOWNLOAD_BOOST = "lupyDownloadBoost";
+    public static final String KEY_UPLOAD_BOOST = "lupyUploadBoost";
+    public static final String KEY_LOCAL_PREMIUM = "lupyLocalPremium";
+    public static final String KEY_UNLIMITED_PINNED = "lupyUnlimitedPinned";
+    public static final String KEY_GHOST_INDICATOR = "lupyGhostIndicator";
+    public static final String KEY_READ_ON_INTERACT = "lupyReadOnInteract";
+    public static final String KEY_SEND_WITHOUT_SOUND = "lupySendWithoutSound";
+    public static final String KEY_TRANSLATE_BUTTON = "lupyTranslateButton";
+    public static final String KEY_VOICE_TO_TEXT = "lupyVoiceToText";
 
     private static final String KEY_DELETED_IDS = "lupyDeletedIds";
     private static final String KEY_EDIT_LOG = "lupyEditLog";
     private static final int MAX_EDIT_LOG_CHARS = 200_000;
     private static final int MAX_DELETED_IDS = 5_000;
 
+    private static final java.util.Set<Long> interactedDialogs =
+            java.util.Collections.synchronizedSet(new HashSet<>());
+
     private LupyGhost() {
+    }
+
+    /** Read-on-interact: sending in a dialog allows its read receipts again. */
+    public static void noteInteract(long dialogId) {
+        if (dialogId != 0) {
+            interactedDialogs.add(dialogId);
+        }
+    }
+
+    public static boolean hideReadFor(long dialogId) {
+        return hideRead() && !(readOnInteract() && interactedDialogs.contains(dialogId));
     }
 
     private static SharedPreferences prefs() {
@@ -68,6 +94,47 @@ public final class LupyGhost {
 
     public static boolean hideSponsored() {
         return get(KEY_HIDE_SPONSORED);
+    }
+
+    /** Category sub-toggles default on, but only act while master anti-delete is on. */
+    public static boolean antiDeletePrivateGroup() {
+        try { return prefs().getBoolean(KEY_ANTI_DELETE_PRIVATE_GROUP, true); } catch (Exception e) { return true; }
+    }
+    public static boolean antiDeleteChannel() {
+        try { return prefs().getBoolean(KEY_ANTI_DELETE_CHANNEL, true); } catch (Exception e) { return true; }
+    }
+    public static boolean downloadBoost() { return get(KEY_DOWNLOAD_BOOST); }
+    public static boolean uploadBoost() { return get(KEY_UPLOAD_BOOST); }
+    /** Local premium look only: unlocks client UI, never server Premium. */
+    public static boolean localPremium() { return get(KEY_LOCAL_PREMIUM); }
+    public static boolean unlimitedPinned() { return get(KEY_UNLIMITED_PINNED); }
+    public static boolean ghostIndicator() { return get(KEY_GHOST_INDICATOR); }
+    public static boolean readOnInteract() { return get(KEY_READ_ON_INTERACT); }
+    public static boolean sendWithoutSound() { return get(KEY_SEND_WITHOUT_SOUND); }
+    public static boolean translateButton() { return get(KEY_TRANSLATE_BUTTON); }
+    public static boolean voiceToText() { return get(KEY_VOICE_TO_TEXT); }
+
+    public static int ghostActiveCount() {
+        int n = 0;
+        if (hideOnline()) n++;
+        if (hideTyping()) n++;
+        if (hideRead()) n++;
+        if (hideStoryViews()) n++;
+        if (antiDelete()) n++;
+        if (editHistory()) n++;
+        if (hideSponsored()) n++;
+        return n;
+    }
+
+    public static String editLog() {
+        try { return prefs().getString(KEY_EDIT_LOG, ""); } catch (Exception e) { return ""; }
+    }
+
+    public static int deletedCount() {
+        try {
+            Set<String> ids = prefs().getStringSet(KEY_DELETED_IDS, null);
+            return ids == null ? 0 : ids.size();
+        } catch (Exception e) { return 0; }
     }
 
     /** Record message ids the server tried to delete so the UI can mark them later. */

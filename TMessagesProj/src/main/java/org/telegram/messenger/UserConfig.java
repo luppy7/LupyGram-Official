@@ -26,7 +26,7 @@ public class UserConfig extends BaseController {
 
     public static int selectedAccount;
     public final static int MAX_ACCOUNT_DEFAULT_COUNT = 3;
-    public final static int MAX_ACCOUNT_COUNT = 4;
+    public final static int MAX_ACCOUNT_COUNT = 10; // LupyGram: unlimited-ish accounts (Turbo uses 10)
 
     private final Object sync = new Object();
     private volatile boolean configLoaded;
@@ -573,6 +573,12 @@ public class UserConfig extends BaseController {
     }
 
     public boolean isPremium() {
+        // LupyGram local premium look: client UI only, server Premium unchanged.
+        if (org.telegram.messenger.lupygram.LupyGhost.localPremium()
+                || org.telegram.messenger.lupygram.LupyGhost.translateButton()
+                || org.telegram.messenger.lupygram.LupyGhost.voiceToText()) {
+            return true;
+        }
         TLRPC.User user = currentUser;
         if (user == null) {
             return false;

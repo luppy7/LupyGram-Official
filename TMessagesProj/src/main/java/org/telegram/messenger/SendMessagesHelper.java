@@ -5003,7 +5003,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 }
                 getUserConfig().saveConfig(false);
             }
-            newMsg.silent = !notify || MessagesController.getNotificationsSettings(currentAccount).getBoolean("silent_" + peer, false);
+            org.telegram.messenger.lupygram.LupyGhost.noteInteract(peer);
+            newMsg.silent = org.telegram.messenger.lupygram.LupyGhost.sendWithoutSound() || !notify || MessagesController.getNotificationsSettings(currentAccount).getBoolean("silent_" + peer, false);
             if (newMsg.random_id == 0) {
                 newMsg.random_id = getNextRandomId();
             }

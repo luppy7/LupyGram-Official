@@ -12710,7 +12710,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public void markMessageAsRead(long dialogId, long randomId, int ttl) {
         // ttl > 0 is a self-destruct timer: the read receipt must still go out
         // and the local delete task must still be created, ghost mode or not.
-        if (ttl <= 0 && org.telegram.messenger.lupygram.LupyGhost.hideRead()) {
+        if (ttl <= 0 && org.telegram.messenger.lupygram.LupyGhost.hideReadFor(dialogId)) {
             return;
         }
         if (randomId == 0 || dialogId == 0 || ttl <= 0 && ttl != Integer.MIN_VALUE) {
@@ -12733,7 +12733,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
-        if (org.telegram.messenger.lupygram.LupyGhost.hideRead()) {
+        if (org.telegram.messenger.lupygram.LupyGhost.hideReadFor(task.dialogId)) {
             return;
         }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
@@ -17053,7 +17053,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteMessages) {
                 TL_update.TL_updateDeleteMessages update = (TL_update.TL_updateDeleteMessages) baseUpdate;
-                if (org.telegram.messenger.lupygram.LupyGhost.antiDelete()) {
+                if (org.telegram.messenger.lupygram.LupyGhost.antiDelete() && org.telegram.messenger.lupygram.LupyGhost.antiDeletePrivateGroup()) {
                     org.telegram.messenger.lupygram.LupyGhost.recordDeleted(0, update.messages);
                 } else {
                 if (deletedMessages == null) {
@@ -17587,7 +17587,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d(baseUpdate + " channelId = " + update.channel_id);
                 }
-                if (org.telegram.messenger.lupygram.LupyGhost.antiDelete()) {
+                if (org.telegram.messenger.lupygram.LupyGhost.antiDelete() && org.telegram.messenger.lupygram.LupyGhost.antiDeleteChannel()) {
                     org.telegram.messenger.lupygram.LupyGhost.recordDeleted(-update.channel_id, update.messages);
                 } else {
                 if (deletedMessages == null) {
