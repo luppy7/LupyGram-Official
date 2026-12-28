@@ -678,6 +678,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int userInfoRow;
     private int channelInfoRow;
     private int usernameRow;
+    private int idDcRow;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -7992,6 +7993,54 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         presentFragment(fragment);
     }
 
+    // LupyGram: ID/DC row (Turbo/Nagram parity, IdDcType default Telegram API)
+    private int getLupyDc() {
+        int dc = 0;
+        if (userId != 0 || userInfo != null) {
+            TLRPC.User user = userInfo != null && userInfo.user != null ? userInfo.user : getMessagesController().getUser(userId);
+            if (user != null) {
+                if (UserObject.isUserSelf(user)) {
+                    dc = getConnectionsManager().getCurrentDatacenterId();
+                } else {
+                    dc = user.photo != null ? user.photo.dc_id : 0;
+                }
+            }
+        } else if (chatId != 0 || chatInfo != null) {
+            if (chatInfo != null) {
+                dc = chatInfo.stats_dc;
+            }
+            if (dc == 0) {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null && chat.photo != null) {
+                    dc = chat.photo.dc_id;
+                }
+            }
+        }
+        return dc;
+    }
+
+    private static String getLupyDCName(int dc) {
+        switch (dc) {
+            case 1: return "Pluto";
+            case 2: return "Venus";
+            case 3: return "Aurora";
+            case 4: return "Vesta";
+            case 5: return "Flora";
+            default: return "Unknown";
+        }
+    }
+
+    private static String getLupyDCLocation(int dc) {
+        switch (dc) {
+            case 1:
+            case 3: return "Miami";
+            case 2:
+            case 4: return "Amsterdam";
+            case 5: return "Singapore";
+            default: return "Unknown";
+        }
+    }
+
     private boolean processOnClickOrPress(final int position, final View view, final float x, final float y) {
         if (position == usernameRow || position == setUsernameRow) {
             final String username;
@@ -8103,6 +8152,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
+            }
+            return true;
+        } else if (position == idDcRow) {
+            try {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
+                long id = userId != 0 ? userId : chatId;
+                android.content.ClipData clip = android.content.ClipData.newPlainText("label", id + "");
+                clipboard.setPrimaryClip(clip);
+                BulletinFactory.of(this).createCopyBulletin("ID disalin", resourcesProvider).show();
+            } catch (Exception e) {
+                FileLog.e(e);
             }
             return true;
         } else if (position == noteRow) {
@@ -11566,6 +11626,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
+        idDcRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11670,6 +11731,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberSectionRow = rowCount++;
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
+                idDcRow = rowCount++;
                 bioRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
@@ -11762,6 +11824,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
+                idDcRow = rowCount++;
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -11933,6 +11996,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     emptyRow = rowCount++;
                 }
             }
+            idDcRow = rowCount++;
             if (actionsView == null) {
                 if (infoHeaderRow != -1) {
                     notificationsDividerRow = rowCount++;
@@ -14441,6 +14505,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             usernames = new ArrayList<>();
                         }
                         detailCell.setTextAndValue(text, alsoUsernamesString(username, usernames, value), infoEndRowEmpty == -1 && (isTopic || bizHoursRow != -1 || bizLocationRow != -1) && birthdayRow < 0);
+                    } else if (position == idDcRow) {
+                        long id = userId != 0 ? userId : chatId;
+                        int dc = getLupyDc();
+                        boolean isUserSelf = userId != 0 && userId == UserConfig.getInstance(currentAccount).getClientUserId();
+                        detailCell.setTextAndValue(id + "", dc != 0 ? String.format(Locale.US, "DC%d %s, %s", dc, getLupyDCName(dc), getLupyDCLocation(dc)) : "DC " + getString(R.string.NumberUnknown), isUserSelf || birthdayRow != -1 || bizHoursRow != -1 || bizLocationRow != -1 || noteRow != -1);
                     } else if (position == locationRow) {
                         if (chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation) {
                             TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
@@ -15184,7 +15253,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         position == clearLogsRow || position == switchBackendRow || position == setAvatarRow ||
                         position == addToGroupButtonRow || position == premiumRow || position == premiumGiftingRow ||
                         position == businessRow || position == liteModeRow || position == birthdayRow || position == channelRow ||
-                        position == starsRow || position == tonRow || position == linkedCommunityRow;
+                        position == starsRow || position == tonRow || position == linkedCommunityRow || position == idDcRow;
             }
             if (holder.itemView instanceof UserCell) {
                 UserCell userCell = (UserCell) holder.itemView;
@@ -15212,7 +15281,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == idDcRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -16586,6 +16655,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
+            put(++pointer, idDcRow, sparseIntArray);
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);
